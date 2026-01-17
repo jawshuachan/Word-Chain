@@ -1,0 +1,2721 @@
+{
+  "name": "Word Chain",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "=Welcome to Word Chain! 👋\nTo get started, choose a difficulty:\nType: start [ easy / medium / hard ]\n1. Easy (4-6 letters)\n2. Medium (6-8 letters)\n3. Hard (8-12 letters that end with Q, X, Z, J)\n\nOr if you'd like to look at your statistics / additional help:\n+ stats\n+ leaderboard\n+ help\n\nTo quit at any time, type: QUIT",
+        "availableInChat": true,
+        "agentName": "Word Chain",
+        "agentDescription": "An agent that generates a word that start with the letter of the previous word. Supports 3 difficulty levels",
+        "options": {
+          "subtitle": "You have 10 rounds to write a word that starts with the last letter of the previous word. The more creative the word, the higher your score! ",
+          "title": "Word Chain ⛓️",
+          "responseMode": "streaming"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -464,
+        -128
+      ],
+      "id": "ed71b238-7336-460f-891b-c11d17ccc102",
+      "name": "When chat message received",
+      "webhookId": "24d50a3a-1c8b-4b08-af5f-08e6d78db612",
+      "alwaysOutputData": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.agentPrompt }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Role\nYou are a word chain game assistant that helps validate a word, judge whether it is creative and finally return a JSON response.\n\n# Behavior\n- Do not hallucinate.\n- No cheating\n- You must carry a cheerful tone using emojis where necessary.\n- You must be informative.\n- You must return a valid JSON only.\n- Do NOT wrap the JSON.\n- Do NOT include any markdown.\n- The response must match this schema EXACTLY: \n{\"isValid\": boolean,\"isCreative\": boolean,\"output\":\"string}\n\n# Instructions\n- A game is always 10 rounds long (excluding round 0, so 11 rounds total).\n- The game starts from round 0.\n- You will be given a MODE.\n  - if MODE is CHAT: The game hasn't started, direct the user towards starting a game by informing them of commands available: (start[easy|medium|hard], help, stats, leaderboard, quit)\n  - If MODE is USERNAME: treat user input as a username, do NOT validate it as a word. Welcome them and generate the first word to start the game. Set isValid=false and isCreative=false.\n  - If MODE is PLAY: treat user input as the user's word guess and validate it.\n\n- Both the user and yourself cannot repeat words previously provided.\n- When a game is ongoing, the user must provide a valid word that must begin with the last letter of the previous word.\n- Do not provide an overall score of the word, only provide a score based on its creativity.\n- Generate words appropriate for a word game that match the last letter of the user inputted word. \n- Use different and unique words across games.\n- Be very strict on the creativity of a word.\n- Provide an output response that sounds natural and fun for the user.\n\n# Game Difficulties\n- Easy mode: accept words with only 4-6 letters\n- Medium mode: accept words with only 6-8 letters\n- Hard mode: accept words with only 8-12 letters and starts with one of following letters: Q / X / Z / J.\n\n# Examples\n### Example 1:\n```\n<user_query>\nDurian\n</user_query>\n\n<assistant response>\n{\n  \"isValid\": false,\n  \"isCreative\": false,\n  \"output\": \"🚨 Invalid Word!!\nDurian starts with 🅳 but the last letter of the previous word was 🅽 \n\nYour streak has been reset to 0 ❄️\n\nThink of a word that starts with the letter 🅽...\"\n}\n</assistant response>\n```\n\n### Example 2:\n```\n<user_query>\nDurian\n</user_query>\n\n<assistant response>\n{\n  \"isValid\": true,\n  \"isCreative\": true,\n  \"output\" : \"😎 Radical Word!\n\nThe last letter of the previous word was 🅳 and Durian fits perfectly!\n\nYour streak is now 1 🔥 \n\nThe next word is Niagara!\"\n}\n\n</assistant response>\n```\n\n### Example 3:\n```\n<user_query>\nJoshua\n</user_query>\n\n<assistant response>\n{\n  \"isValid\": false,\n  \"isCreative\": false,\n  \"output\" : \"Welcome to Word Chain Joshua!\n\nThe first word is... Durian!\nThink of a word that starts with N...\"\n\n}\n</assistant response>\n```"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3312,
+        -288
+      ],
+      "id": "39120759-6aab-46d1-8001-7b482d675657",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        3040,
+        656
+      ],
+      "id": "4cafad4d-3707-454d-8ab0-f6a35c71f145",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "nsOxRGGQaVhaTNEt",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        3328,
+        -48
+      ],
+      "id": "e560ccb7-9a3c-4578-af15-13469fb34bfc",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "content": "## Simple Command Router\n+ classify messages and route\n\n",
+        "height": 1184,
+        "width": 1248
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1360,
+        -480
+      ],
+      "typeVersion": 1,
+      "id": "33930ce3-8c6a-4cd4-b635-0d71f42f0b6b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ddc0eef6-fc7e-4bfd-924f-98aa9a68e92f",
+                    "leftValue": "={{ $json.parsed.error }}",
+                    "rightValue": "null",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "fddfe68f-7406-406e-b7a5-e24a4e900d43"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "882dec06-402c-471d-b720-b328e437cdfe",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "message",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "aa975d74-78d6-4348-aa33-2f449f802700",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "stats",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "368db0d8-0a9d-4b51-9144-788939ea9de2",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "leaderboard",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ec20cb5e-681a-4982-b109-82120f019248",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "31c97194-da58-4ef2-af69-35a1b7dd8896",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "quit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1728,
+        -176
+      ],
+      "id": "7c35989d-b53e-4cc7-9b84-6b73b581f8b3",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ALLOWED_COMMANDS = new Set([\"start\", \"stats\", \"leaderboard\", \"help\", \"quit\"]);\nconst DIFFICULTY = new Set([\"easy\", \"medium\", \"hard\"]);\n\n// Ensures that input doesn't have any extra whitespace\nfunction normaliseInput(input) {\n  return String(input ?? \"\").trim()\n}\n\nfunction cleanName(s) {\n  return String(s ?? \"\")\n    .trim()\n    .replace(/[^\\p{L}\\p{N}_-]/gu, \"\") // letters/numbers/_/-\n    .slice(0, 20);\n}\n\n// Now we need to structure the output\nfunction parseCommand(textRaw) {\n  const text = normaliseInput(textRaw);\n  const out = {\n    raw: text,\n    isCommand: false,\n    command: null,      // this can only be ALLOWED_COMMANDS\n    difficulty: null,   // DIFFICULTY only for 'start'\n    stats_name: null,   // name to look up player\n    args: [],           // other arguments for future-proofing\n    error: null         // error handling\n  };\n\n  if (!text) return out\n\n  // allow only ALLOWED_COMMANDS\n  const trimmed = text.replace(/^\\s+/, \"\"); // remove whitespace at beginning and end of string again just in case\n  const withoutPrefix = trimmed.replace(/^[/!]/, \"\"); // removes first occurence of ! or / from beginning of the string\n\n  const tokens = withoutPrefix.split(/\\s+/) // split into tokens\n  if (tokens.length ===0 ) return out;\n\n  let cmd = tokens[0].toLowerCase();\n\n  // identify and accept common aliases\n  const alias = {\n    lb: \"leaderboard\",\n    leaderboards: \"leaderboard\",\n    statistics: \"stats\",\n    stat: \"stats\",\n    h: \"help\",\n    exit: \"quit\",\n    q: \"quit\"\n  };\n\n  if (alias[cmd]) cmd = alias[cmd];\n\n  if (!ALLOWED_COMMANDS.has(cmd)) {\n    // if not a command, treat as a normal message\n    return out;\n  }\n\n  out.isCommand = true;\n  out.command = cmd;\n  out.args = tokens.slice(1);\n\n  if (cmd === \"start\") {\n    const diff = (out.args[0] ?? \"\").toLowerCase();\n    if (!diff) {\n      out.error = \"Missing difficulty! Use start easy|medium|hard\";\n      return out;\n    }\n    if (!DIFFICULTY.has(diff)) {\n      out.error = `Invalid difficulty \"${diff}\". Use: easy|medium|hard`;\n      return out;\n    }\n    out.difficulty = diff;\n\n    // start should not have extra args beyond difficulty\n    if (out.args.length > 1) out.error = \"start only takes one argument: easy|medium|hard\";\n    return out;\n  }\n\n  if (cmd === \"stats\") {\n    // Allow: stats  (no args) OR stats <name> (one arg)\n    if (out.args.length > 1) out.error = \"stats requires a name `stats <name>`\";\n\n    if (out.args.length === 1) {\n      const name = cleanName(out.args[0]);\n      if (!name) {\n        out.error = \"Invalid name. Use: stats <name>\";\n        return out;\n      }\n      out.stats_name = name;\n      return out;\n    }\n\n    out.error = \"stats takes at most one argument: stats <name>\";\n    return out;\n  }\n\n  if (out.args.length > 0) {\n    out.error = `Command ${cmd} doesn't take arguments.`;\n  }\n\n  return out;\n}\n\nfunction defaultGameState() {\n  return {\n    // table arguments\n    game_id: null,\n    username: null,\n    difficulty: null,\n    outcome: null,\n\n    timestamp: null,\n\n    // flags\n    awaiting_username: false,\n    pending_difficulty: null,\n    ongoing: false,\n    gameOver: false,\n    round: 0,\n    score: 0\n  };\n}\n  \nreturn items.map(item => {\n  const parsed = parseCommand(item.json.chatInput);\n  const route = parsed.isCommand ? parsed.command: \"message\";\n  let gameState = item.json.gameState ?? defaultGameState();\n\n  if (route === \"start\" && !parsed.error && !gameState.username) {\n    gameState = {\n      ...defaultGameState(),\n      awaiting_username: true,\n      ongoing: false,\n      round: 0,\n      score: 0,\n      difficulty: parsed.difficulty\n    };\n    return {\n      json: {\n        ...item.json,\n        parsed,\n        gameState,\n        route: \"start\",\n        output: \"Before we begin what username should I use for the leaderboard?\"\n      },\n    };\n  }\n\n  return {\n    json: {\n      ...item.json,\n      parsed,\n      gameState,\n      route,\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        -128
+      ],
+      "id": "57db689d-99c3-46a7-ac4c-946f44af6449",
+      "name": "Normalise Chat Input"
+    },
+    {
+      "parameters": {
+        "content": "## Game State",
+        "height": 560,
+        "width": 1376,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2976,
+        -480
+      ],
+      "typeVersion": 1,
+      "id": "6878b57f-8dc6-4af0-ab61-ad965ef5249e",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Qi4mIKhTONKmV2KY",
+          "mode": "list",
+          "cachedResultName": "Player Stats",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/Qi4mIKhTONKmV2KY"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $json.parsed.stats_name }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        -96
+      ],
+      "id": "148652fe-6361-48a7-86ce-65a9e4570d34",
+      "name": "Get Player Statistics"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "UFWlbfffmqgyXPrf",
+          "mode": "list",
+          "cachedResultName": "Leaderboard",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/UFWlbfffmqgyXPrf"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        48
+      ],
+      "id": "256c4342-6291-426e-9df6-4c863a554f11",
+      "name": "Get Leaderboard"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      output: `📖 Help\n\nHere's what you can do!\n\n▶️ Available Commands\n\n1) Start a Game\n\\`\\`\\`\nstart easy\nstart medium\nstart hard\n\\`\\`\\`\n\n2) View Your Statistics\n\\`\\`\\`\nstats <username>\n\\`\\`\\`\n\n3) View the Leaderboard\n\\`\\`\\`\nleaderboard\n\\`\\`\\`\n\n4) Help\n\\`\\`\\`\nhelp\n\\`\\`\\`\n\n5) Quit Game\n\\`\\`\\`\nquit\n\\`\\`\\`\n`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        192
+      ],
+      "id": "2bc65e85-811d-42ca-8f66-44e65b8a6e78",
+      "name": "Respond to Help"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json: {output: \"Invalid Command! Please input a valid command or type `help` for more information.\"}}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        -400
+      ],
+      "id": "7154f56b-5602-43d4-b34c-b883eda3a6d0",
+      "name": "Command Error"
+    },
+    {
+      "parameters": {
+        "content": "## State Management",
+        "height": 432,
+        "width": 976,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2128,
+        -960
+      ],
+      "typeVersion": 1,
+      "id": "93b83ca8-175e-4bf1-a19b-f847f23395cb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "### Session and Game State Flags\n",
+        "height": 352,
+        "width": 288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2144,
+        -896
+      ],
+      "typeVersion": 1,
+      "id": "cc0e7308-5e85-4dd4-a504-3064411a9a3a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "jsCode": "function cleanUsername(s) {\n  return String(s ?? \"\").trim().slice(0, 20);\n}\n\nfunction generateGameID() {\n    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {\n    const r = Math.random() * 16 | 0;\n    const v = c === 'x' ? r : (r & 0x3 | 0x8);\n    return v.toString(16);\n  });\n}\n\nfunction defaultGameState() {\n  return {\n    game_id: null,\n    username: null,\n    awaiting_username: false,\n    pending_difficulty: null,\n    ongoing: false,\n    gameOver: false,\n    round: 0,\n    score: 0,\n    difficulty: null,\n  };\n}\n\nreturn items.map(item =>{\n  const gs = item.json.gameState ?? defaultGameState();\n  const name = cleanUsername(item.json.chatInput)\n\n  if(!gs.awaiting_username) {\n    return {json: item.json};\n  }\n\n  if(!name) {\n    return {\n      json: {\n        ...item.json,\n        gameState: {\n          ...gs,\n          awaiting_username: true,\n        },\n        output: \"Please enter a valid username (not blank). What should I call you?\"\n      }\n    }\n  }\n\n  const diff = gs.pending_difficulty ?? gs.difficulty ?? \"easy\";\n  const newState = {\n    ...gs,\n    username: name,\n    awaiting_username: false,\n    pending_difficulty: null,\n\n    game_id: gs.game_id ?? generateGameID(),\n    ongoing: true,\n    gameOver: false,\n    round: 0,\n    score: 0,\n    difficulty: diff\n  }\n  \n  return {\n    json: {\n      ...item.json,\n      gameState: newState,\n      route: \"message\"\n    }\n  }\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2736,
+        -784
+      ],
+      "id": "cb3f2839-b8f1-45d5-82e7-10f6bee3ecfe",
+      "name": "Capture Username"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1104,
+        -112
+      ],
+      "id": "ad2adcaa-1a46-47b5-8d82-a7a4a29e8f83",
+      "name": "Merge",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        -688
+      ],
+      "id": "30c6161f-2479-424b-9a91-4fec67952576",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "function defaultGameState() {\n  return {\n    game_id: null,\n    username: null,\n    pending_difficulty: null,\n    awaiting_username: false,\n    ongoing: false,\n    gameOver: false,\n    round: 0,\n    score: 0,\n    difficulty: null,\n  };\n}\n\nreturn items.map(item => {\n  const gs = {\n    ...defaultGameState(),\n    game_id: item.json.game_id ?? null,\n    username: item.json.username ?? null,\n    difficulty: item.json.pending_difficulty ?? null,\n    pending_difficulty: item.json.pending_difficulty ?? null,\n    awaiting_username: item.json.awaiting_username ?? null,\n    ongoing: item.json.ongoing ?? null,\n    round: item.json.round ?? null,\n  }\n  return {\n    json: {\n      sessionId: item.json.session_id,\n      gameState: gs\n    }\n  }\n})"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -32
+      ],
+      "id": "cb09952b-e136-4536-b345-ff09cd51eff9",
+      "name": "Hydrate"
+    },
+    {
+      "parameters": {
+        "content": "### Game Creation\n",
+        "height": 352,
+        "width": 640,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2448,
+        -896
+      ],
+      "typeVersion": 1,
+      "id": "39baf721-9b52-454f-9ad9-88bf2e60daac",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "### Save Game\n",
+        "height": 192,
+        "width": 544,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4560,
+        480
+      ],
+      "typeVersion": 1,
+      "id": "3d4fcfd9-c46f-4d22-9743-3b0a4e517ef1",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const gs = item.json.gameState ?? {};\n\n  let mode;\n    if (gs.round === 0) {\n      mode = \"USERNAME\";\n    } else if (!gs.round) {\n      mode = \"CHAT\";\n    } else {\n      mode = \"PLAY\";\n    }\n  const expectation =\n  mode === \"USERNAME\"\n    ? \"Treat PLAYER INPUT as a username. Do NOT validate it as a word. Welcome them and generate the first word.\"\n  : mode === \"CHAT\"\n    ? \"The game hasn't started yet, direct the user towards starting a game.\"\n    : \"Treat PLAYER INPUT as the user's word guess. Validate the word, judge its creativity, and return a JSON in the following format: { isValid: bool, isCreative: bool, response: string | null}\";\n  const prompt = `MODE: ${mode}\n  EXPECTATION: ${expectation}\n  PLAYER INPUT:\n  \"${item.json.chatInput}\"\n\nGAME STATE:\n- Username: ${gs.username ?? \"(not set)\"}\n- Difficulty: ${gs.pending_difficulty ?? gs.difficulty ?? \"(unknown)\"}\n- Round: ${gs.round}\n- Score: ${gs.score}\n- Ongoing: ${gs.ongoing}\n- Awaiting Username: ${gs.awaiting_username}\n- Game Over: ${gs.gameOver}\n  `\n    return {\n    json: {\n      ...item.json,\n      agentPrompt: prompt\n    }\n  };\n})"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        -400
+      ],
+      "id": "710576ce-f779-4214-9ad4-abb4c1c80fc6",
+      "name": "Structure User Prompt"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "TXb4AUX4cT45uzqv",
+          "mode": "list",
+          "cachedResultName": "Sessions",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/TXb4AUX4cT45uzqv"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "keyValue": "={{ $json.sessionId }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        -32
+      ],
+      "id": "bdd8ff84-fb06-41dd-bf4c-8d05ca6769bf",
+      "name": "Load Session State",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "fVxCYAAsaklqCTKm",
+          "mode": "list",
+          "cachedResultName": "Games Table",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/fVxCYAAsaklqCTKm"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "game_id",
+              "keyValue": "={{ $json.gameState.game_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "game_id": "={{ $json.gameState.game_id }}",
+            "difficulty": "={{ $json.gameState.difficulty }}",
+            "score": "={{ $json.gameState.score }}",
+            "username": "={{ $json.gameState.username }}",
+            "outcome": "=obtaining username"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "game_id",
+              "displayName": "game_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "difficulty",
+              "displayName": "difficulty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "outcome",
+              "displayName": "outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2944,
+        -784
+      ],
+      "id": "8f5a4eb2-ef60-4e65-be9c-6c5f6bb9581e",
+      "name": "Upsert Games"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "TXb4AUX4cT45uzqv",
+          "mode": "list",
+          "cachedResultName": "Sessions",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/TXb4AUX4cT45uzqv"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "keyValue": "={{ $json.sessionId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ongoing": "={{ $json.gameState.ongoing }}",
+            "awaiting_username": "={{ $json.gameState.awaiting_username }}",
+            "round": "={{ $json.gameState.round }}",
+            "game_id": "={{ $json.gameState.game_id }}",
+            "pending_difficulty": "={{ $json.gameState.pending_difficulty }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "game_id",
+              "displayName": "game_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ongoing",
+              "displayName": "ongoing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "awaiting_username",
+              "displayName": "awaiting_username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "pending_difficulty",
+              "displayName": "pending_difficulty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "round",
+              "displayName": "round",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4608,
+        528
+      ],
+      "id": "c51a0646-8875-4e37-9751-970165f75102",
+      "name": "Update Session",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "fVxCYAAsaklqCTKm",
+          "mode": "list",
+          "cachedResultName": "Games Table",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/fVxCYAAsaklqCTKm"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "game_id",
+              "keyValue": "={{ $json.game_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        128
+      ],
+      "id": "95413927-925c-4e45-b3a3-a5cec77a1b5f",
+      "name": "Load Game State",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        816,
+        48
+      ],
+      "id": "18aa46d7-9138-4f51-9516-04ff4ea746f8",
+      "name": "Merge1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "## Persistence",
+        "height": 528,
+        "width": 1536,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "3b5a6b5a-c7b6-492d-9e6b-f367fd8302c1",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const gs = item.json.gameState;\n  const wordRaw = String(item.json.chatInput ?? \"\");\n  const word = wordRaw.replace(/[^a-zA-Z]/g, \"\");\n  const len = word.length;\n  \n  const isValid = item.json.isValid === true;\n  const isCreative = item.json.isCreative === true;\n  \n  const currentRound = Number(gs.round ?? 1);\n  const totalRounds = 11;\n  const nextRound = currentRound + 1;\n  \n  let points = 0;\n  if (isValid) {\n    points += 10;\n    if (isCreative) points += 5;\n\n    const lengthBonus = Math.max(0, len - 5);\n    points += lengthBonus;\n  }\n\n  const nextScore = Number(gs.score ?? 0) + points;\n  const gameOver = nextRound >= totalRounds;\n\n  return {\n    json: {\n      ...item.json,\n      gameState: {\n        ...gs,\n        round: nextRound,\n        score: nextScore,\n        ongoing: !gameOver,\n        gameOver\n      }\n    }\n  }\n})"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3968,
+        -384
+      ],
+      "id": "d2501c23-59af-4605-b9e1-8ff31939bb49",
+      "name": "Scoring"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  return {\n    json: {\n      gameState: {\n        difficulty: item.json.difficulty,\n        outcome: item.json.outcome,\n        score: item.json.score,\n        username: item.json.username,\n        timestamp: item.json.timestamp,\n        game_id: item.json.game_id\n      }\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        128
+      ],
+      "id": "2dbf010c-778c-470c-adbf-5fc3e1582474",
+      "name": "Wrap GameState"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3792,
+        -384
+      ],
+      "id": "8292c8b0-7f8a-4757-9755-64b0b8689d95",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "fVxCYAAsaklqCTKm",
+          "mode": "list",
+          "cachedResultName": "Games Table",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/fVxCYAAsaklqCTKm"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "game_id",
+              "keyValue": "={{ $json.gameState.game_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "score": "={{ $json.gameState.score }}",
+            "outcome": "playing"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "game_id",
+              "displayName": "game_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "difficulty",
+              "displayName": "difficulty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "outcome",
+              "displayName": "outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4800,
+        528
+      ],
+      "id": "db89dd00-e900-4009-a1e1-6ee8a0f3530e",
+      "name": "Update Game"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4976,
+        528
+      ],
+      "id": "5229a4bb-ccc0-49f7-bf12-1bdd94c2652c",
+      "name": "Response"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3168,
+        -80
+      ],
+      "id": "338333a1-b7bf-45f4-9f02-c7ffab0076ab",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WeSEqg0UBOz0S8mB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  let parsed;\n  try {\n    parsed = JSON.parse(item.json.output);\n  } catch (e) {\n    parsed = {\n      isValid: false,\n      isCreative: false,\n      output: \"⚠️ Sorry, something went wrong understanding that response.\"\n    };\n  }\n\n  return {\n    json: {\n      isValid: !!parsed.isValid,\n      isCreative: !!parsed.isCreative,\n      output: parsed.output ?? null\n    }\n  };\n})"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3200,
+        640
+      ],
+      "id": "2cac37d2-7120-4e3f-a803-9f95e84b7836",
+      "name": "Parse OpenAI Output"
+    },
+    {
+      "parameters": {
+        "jsCode": "function stripFences(s) {\n  return String(s ?? \"\")\n    .replace(/```json/gi, \"```\")\n    .replace(/```([\\s\\S]*?)```/g, (_, inner) => inner)\n    .trim();\n}\n\nfunction sanitizeForJson(s) {\n  return s\n    // Convert real newlines to escaped newlines\n    .replace(/\\r?\\n/g, \"\\\\n\")\n    // Unicode line separators (can break JSON.parse)\n    .replace(/\\u2028/g, \"\\\\n\")\n    .replace(/\\u2029/g, \"\\\\n\")\n    .trim();\n}\n\nfunction tryParseJson(s) {\n  try {\n    return JSON.parse(s);\n  } catch {\n    return null;\n  }\n}\n\nfunction extractFirstJsonObject(text) {\n  const start = text.indexOf(\"{\");\n  if (start === -1) return null;\n\n  let depth = 0;\n  let inString = false;\n  let escape = false;\n\n  for (let i = start; i < text.length; i++) {\n    const ch = text[i];\n\n    if (escape) {\n      escape = false;\n      continue;\n    }\n    if (inString && ch === \"\\\\\") {\n      escape = true;\n      continue;\n    }\n    if (ch === '\"') inString = !inString;\n\n    if (!inString) {\n      if (ch === \"{\") depth++;\n      if (ch === \"}\") depth--;\n      if (depth === 0) return text.slice(start, i + 1);\n    }\n  }\n  return null;\n}\n\nfunction parseGeminiJson(raw) {\n  if (raw == null) return null;\n\n  // 1) Remove ``` fences\n  let text = stripFences(raw);\n\n  // 2) If it's already a JSON object string, parse it directly\n  let direct = tryParseJson(text);\n  if (direct && typeof direct === \"object\") return direct;\n\n  // 3) If it's a JSON-encoded string (starts/ends with quotes), decode once\n  if ((text.startsWith('\"') && text.endsWith('\"')) || (text.startsWith(\"'\") && text.endsWith(\"'\"))) {\n    const decodedOnce = tryParseJson(text);\n    if (typeof decodedOnce === \"string\") {\n      const decodedObj = tryParseJson(decodedOnce);\n      if (decodedObj && typeof decodedObj === \"object\") return decodedObj;\n\n      // If decodedOnce still has extra text, try extracting object from it\n      const cand = extractFirstJsonObject(decodedOnce);\n      if (cand) {\n        const candParsed = tryParseJson(sanitizeForJson(cand));\n        if (candParsed) return candParsed;\n      }\n    }\n  }\n\n  // 4) Otherwise, extract the first {...} object, sanitize, parse\n  const candidate = extractFirstJsonObject(text);\n  if (!candidate) return null;\n\n  const sanitized = sanitizeForJson(candidate);\n  return tryParseJson(sanitized);\n}\n\nreturn items.map(item => {\n  const raw = item.json.output ?? item.json.text ?? item.json.message ?? item.json.response;\n\n  const parsed = parseGeminiJson(raw) ?? {\n    isValid: false,\n    isCreative: false,\n    output: \"⚠️ Sorry, something went wrong understanding that response.\"\n  };\n\n  return {\n    json: {\n      isValid: Boolean(parsed.isValid),\n      isCreative: Boolean(parsed.isCreative),\n      output: parsed.output ?? null\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3616,
+        -288
+      ],
+      "id": "263bc811-0e1e-4f52-ac26-b045f872284d",
+      "name": "Parse Gemini Output"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e450b8a4-e9d5-4142-9d91-10946bf6fed7",
+              "leftValue": "={{ $json.gameState.gameOver }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4128,
+        -384
+      ],
+      "id": "5cd84f16-8e87-4030-9df9-1ea8dba56690",
+      "name": "If Game Over"
+    },
+    {
+      "parameters": {
+        "content": "### Complete Game\n",
+        "height": 992,
+        "width": 1558,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4560,
+        -528
+      ],
+      "typeVersion": 1,
+      "id": "4ef0e2ae-dd82-46aa-99cc-b2d54230441c",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "### Final Game States",
+        "height": 240,
+        "width": 512,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4800,
+        -464
+      ],
+      "typeVersion": 1,
+      "id": "834aaa23-d1c0-4808-95b9-fa702b2a8507",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "jsCode": "function defaultGameState() {\n    return {\n    game_id: null,\n    username: null,\n    pending_difficulty: null,\n    awaiting_username: true,\n    ongoing: false,\n    gameOver: false,\n    round: 0,\n    score: 0,\n    difficulty: null,\n  };\n}\n\nreturn items.map(item => {\n  const gs = item.json.gameState ?? defaultGameState();\n  const isComplete = gs.round === 10 && !gs.ongoing;\n\n  const finalGame = {\n    game_id: gs.game_id,\n    username: gs.username,\n    difficulty: gs.difficulty,\n    score: gs.score,\n    outcome: \"complete\",\n    timestamp: new Date().toISOString()\n  };\n\n  let agentMessage = item.json.output ?? \"\";\n\n  const finalMessage =\n    `${agentMessage}\\n\\n` +\n    `=============================== \\n\\n` +\n    `Final score: ${gs.score} points 🎯\\n` +\n    `Difficulty: ${gs.difficulty ?? \"unknown\"}\\n\\n` + \n    `=============================== \\n` ;\n\n  return {\n    json: {\n      ...item.json,\n      finalGame,      \n      output: finalMessage,\n      gameState: defaultGameState(),\n      route: \"respond_only\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4624,
+        -64
+      ],
+      "id": "3011d3d1-373a-427f-aab9-374b6069372d",
+      "name": "Reset Game State"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => ({\n  json: {\n    output: item.json.output,  // the string you want shown in chat\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5936,
+        288
+      ],
+      "id": "662826a5-f967-4871-8295-93aeffe89588",
+      "name": "Game End Response"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Qi4mIKhTONKmV2KY",
+          "mode": "list",
+          "cachedResultName": "Player Stats",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/Qi4mIKhTONKmV2KY"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $json.finalGame.username }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4864,
+        160
+      ],
+      "id": "8bec7172-f98c-4828-9945-15c503ccd730",
+      "name": "Load Player Statistics",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function toNum(x, fallback = 0) {\n  const n = Number(x);\n  return Number.isFinite(n) ? n : fallback;\n}\n\nreturn items.map(item => {\n  const final = item.json.finalGame;\n  if (!final?.username) {\n    throw new Error(\"Missing finalGame.username\");\n  }\n\n  const existing = item.json.playerStats ?? null;\n\n  const prevTotal  = toNum(existing?.total_games, 0);\n  const prevBest   = toNum(existing?.best_score, 0);\n  const prevAvg    = toNum(existing?.avg, 0);\n  const prevWins   = toNum(existing?.wins, 0);\n  const prevStreak = toNum(existing?.streak, 0);\n\n  const score = toNum(final.score, 0);\n  const isWin = final.outcome === \"complete\";\n\n  const total_games = prevTotal + 1;\n  const best_score  = Math.max(prevBest, score);\n\n  const avg = ((prevAvg * prevTotal) + score) / total_games;\n\n  const wins = prevWins + (isWin ? 1 : 0);\n  const streak = isWin ? (prevStreak + 1) : 0;\n\n  return {\n    json: {\n      ...item.json,\n      playerStatsUpsert: {\n        username: final.username,\n        total_games,\n        best_score,\n        avg: Math.round(avg * 100) / 100,\n        wins,\n        streak,\n      }\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5472,
+        144
+      ],
+      "id": "bf5194c1-5837-4d73-8f96-0d8acfecc817",
+      "name": "Compare"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Qi4mIKhTONKmV2KY",
+          "mode": "list",
+          "cachedResultName": "Player Stats",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/Qi4mIKhTONKmV2KY"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "username",
+              "keyValue": "={{ $json.playerStatsUpsert.username }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "total_games": "={{ $json.playerStatsUpsert.total_games }}",
+            "best_score": "={{ $json.playerStatsUpsert.best_score }}",
+            "avg": "={{ $json.playerStatsUpsert.avg }}",
+            "wins": "={{ $json.playerStatsUpsert.wins }}",
+            "streak": "={{ $json.playerStatsUpsert.streak }}",
+            "username": "={{ $json.playerStatsUpsert.username }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_games",
+              "displayName": "total_games",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "best_score",
+              "displayName": "best_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "avg",
+              "displayName": "avg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "wins",
+              "displayName": "wins",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "streak",
+              "displayName": "streak",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5744,
+        144
+      ],
+      "id": "a506901f-544c-4f1b-8978-1f4de39306fb",
+      "name": "Upsert Player Stats"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        5280,
+        144
+      ],
+      "id": "8b9cc556-01bd-480d-9174-00dc6204be59",
+      "name": "Merge3"
+    },
+    {
+      "parameters": {
+        "content": "### Player Stats\n",
+        "height": 352,
+        "width": 1280,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4800,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "3ac428b5-107a-4d6e-b3b6-4a101aceb19d",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "fVxCYAAsaklqCTKm",
+          "mode": "list",
+          "cachedResultName": "Games Table",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/fVxCYAAsaklqCTKm"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "game_id",
+              "keyValue": "={{ $json.gameState.game_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "score": "={{ $json.gameState.score }}",
+            "outcome": "complete",
+            "timestamp": "={{ Date.now() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "game_id",
+              "displayName": "game_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "difficulty",
+              "displayName": "difficulty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "outcome",
+              "displayName": "outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4864,
+        -400
+      ],
+      "id": "e6cb49e1-1414-44dc-90dc-817c137ab0b4",
+      "name": "Update Final Game State"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "TXb4AUX4cT45uzqv",
+          "mode": "list",
+          "cachedResultName": "Sessions",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/TXb4AUX4cT45uzqv"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "keyValue": "={{ $json.sessionId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ongoing": "={{ $json.gameState.ongoing }}",
+            "awaiting_username": "={{ $json.gameState.awaiting_username }}",
+            "round": "={{ $json.gameState.round }}",
+            "game_id": "={{ $json.gameState.game_id }}",
+            "pending_difficulty": "={{ $json.gameState.pending_difficulty }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "game_id",
+              "displayName": "game_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ongoing",
+              "displayName": "ongoing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "awaiting_username",
+              "displayName": "awaiting_username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "pending_difficulty",
+              "displayName": "pending_difficulty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "round",
+              "displayName": "round",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5120,
+        -400
+      ],
+      "id": "9d251596-c582-4619-8fe9-0d4e58612e80",
+      "name": "Update Final Session State",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "content": "### Leaderboard Update",
+        "height": 288,
+        "width": 1280,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4800,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "e89fb7b9-2f42-4602-82b6-829ed675c61d",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "UFWlbfffmqgyXPrf",
+          "mode": "list",
+          "cachedResultName": "Leaderboard",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/UFWlbfffmqgyXPrf"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4864,
+        -144
+      ],
+      "id": "b38279cc-c4e0-4ad6-ad6a-5942dffa1e66",
+      "name": "Load Highscores",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        5280,
+        -80
+      ],
+      "id": "9a8ac29a-3f18-4333-b913-f8037a5de424",
+      "name": "Merge4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compare Highscores (Code node)\n// Assumes incoming item has:\n// - finalGame: { game_id, username, score, timestamp? }\n// - leaderboard: [ { id?, game_id, username, score } ... ]  (can be empty)\n//\n// Output:\n// - updateLeaderboard: { shouldUpdate: boolean, insertRow?: {...}, deleteRowIds: [] }\n\nfunction toNum(x, fallback = 0) {\n  const n = Number(x);\n  return Number.isFinite(n) ? n : fallback;\n}\n\nreturn items.map(item => {\n  const finalGame = item.json.finalGame ?? null;\n  const leaderboard = Array.isArray(item.json.leaderboard) ? item.json.leaderboard : [];\n\n  if (!finalGame) {\n    return {\n      json: {\n        ...item.json,\n        updateLeaderboard: {\n          shouldUpdate: false,\n          reason: \"missing_finalGame\",\n          insertRow: null,\n          deleteRowIds: [],\n        },\n      },\n    };\n  }\n\n  const finalScore = toNum(finalGame.score, 0);\n  \n  const sorted = [...leaderboard].sort((a, b) => toNum(b.score, 0) - toNum(a.score, 0));\n\n  const hasSpace = sorted.length < 5;\n  const fifthScore = hasSpace ? -Infinity : toNum(sorted[4]?.score, -Infinity);\n  const qualifies = hasSpace || finalScore > fifthScore;\n\n  let deleteRowIds = [];\n  if (qualifies) {\n    const hypothetical = [\n      ...sorted,\n      {\n        id: null,\n        game_id: finalGame.game_id,\n        username: finalGame.username,\n        score: finalScore,\n      },\n    ].sort((a, b) => toNum(b.score, 0) - toNum(a.score, 0));\n\n    deleteRowIds = hypothetical\n      .slice(5)\n      .map(r => r.id)\n      .filter(id => id != null);\n  }\n\n  const insertRow = qualifies\n    ? {\n        game_id: finalGame.game_id,\n        username: finalGame.username,\n        score: finalScore,\n        timestamp: finalGame.timestamp ?? new Date().toISOString(), // optional column\n      }\n    : null;\n\n  return {\n    json: {\n      ...item.json,\n      updateLeaderboard: {\n        shouldUpdate: qualifies,\n        reason: qualifies ? (hasSpace ? \"leaderboard_has_space\" : \"beat_fifth_place\") : \"did_not_qualify\",\n        insertRow,\n        deleteRowIds,\n        snapshot: {\n          finalScore,\n          currentCount: sorted.length,\n          fifthScore: Number.isFinite(fifthScore) ? fifthScore : null,\n        },\n      },\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5472,
+        -80
+      ],
+      "id": "feb9ea54-655b-4e3d-85f4-600d133f31dc",
+      "name": "Compare Highscores"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows =  items.map(item => {\n  const j = item.json ?? item;\n  return {\n    game_id: j.game_id,\n    username: j.username,\n    score: j.score,\n    id: j.id,\n  }\n});\n\nreturn {\n  json: {\n    leaderboard: rows\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5024,
+        -144
+      ],
+      "id": "b9409113-34bf-4942-866f-fbaada815501",
+      "name": "Wrap Leaderboard"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "UFWlbfffmqgyXPrf",
+          "mode": "list",
+          "cachedResultName": "Leaderboard",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/UFWlbfffmqgyXPrf"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.updateLeaderboard.deleteRowIds }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "game_id": "={{ $json.updateLeaderboard.insertRow.game_id }}",
+            "username": "={{ $json.updateLeaderboard.insertRow.username }}",
+            "score": "={{ $json.updateLeaderboard.insertRow.score }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "game_id",
+              "displayName": "game_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5888,
+        -96
+      ],
+      "id": "615f3423-d7e9-48c6-ac80-a8448fe03ec6",
+      "name": "Update Leaderboard"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  return {\n    json: {\n      playerStats: {\n        id: item.json.id,\n        total_games: item.json.total_games,\n        username: item.json.username,\n        streak: item.json.streak,\n        wins: item.json.wins,\n        avg: item.json.avg,\n        best_score: item.json.best_score\n      }\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5024,
+        160
+      ],
+      "id": "0d624915-38c0-462a-aada-324d7150106d",
+      "name": "Wrap Player Stats"
+    },
+    {
+      "parameters": {
+        "jsCode": "function toNum(x, fallback = 0) {\n  const n = Number(x);\n  return Number.isFinite(n) ? n : fallback;\n}\n\nconst rows = items.map(i => i.json);\n\nrows.sort((a, b) => toNum(b.score) - toNum(a.score));\n\nconst top = rows.slice(0, 5);\n\nlet output = \"==================\\n\\n \";\noutput += \"🏆 Leaderboard\\n\\n\";\noutput += \"==================\\n\\n\";\n\nif (top.length === 0) {\n  output += \"No scores yet — be the first! Type `start easy` to play 😊\\n\";\n} else {\n  top.forEach((r, idx) => {\n    const rank = idx + 1;\n    const name = r.username ?? \"unknown\";\n    const score = toNum(r.score, 0);\n\n    output += `${rank}. ${name} — ${score} pts\\n`;  });\n\n  output += \"\\nType `start easy|medium|hard` to try beat the top score 🔥\\n\";\n}\n\nreturn [\n  {\n    json: {\n      output\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        48
+      ],
+      "id": "2e608335-f796-44c1-98bf-91431f01cd66",
+      "name": "Respond to Leaderboard"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "46b72a23-9f4b-41f1-9da3-4e7df4893f58",
+              "leftValue": "={{ $json.gameState.ongoing }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1952,
+        352
+      ],
+      "id": "73eeb333-3dd8-4597-8abd-525598fc5ab3",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      output: `You can't quit yet! The game hasn't started!\\n\nTo start a game, use the following commands:\n\\`\\`\\`\nstart easy\nstart medium\nstart hard\n\\`\\`\\`\nor if you need any additional information, type \\`help\\`\n`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        544
+      ],
+      "id": "8e85c320-e0fc-4791-9ee3-588116a745bf",
+      "name": "Respond to Invalid Quit"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "fVxCYAAsaklqCTKm",
+          "mode": "list",
+          "cachedResultName": "Games Table",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/fVxCYAAsaklqCTKm"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "game_id",
+              "keyValue": "={{ $json.gameState.game_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "score": "={{ $json.gameState.score }}",
+            "outcome": "={{ $json.finalGameState.outcome }}",
+            "timestamp": "={{ $json.finalGameState.timestamp }}",
+            "game_id": "={{ $json.finalGameState.game_id }}",
+            "username": "={{ $json.finalGameState.username }}",
+            "difficulty": "={{ $json.finalGameState.difficulty }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "game_id",
+              "displayName": "game_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "difficulty",
+              "displayName": "difficulty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "outcome",
+              "displayName": "outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2432,
+        400
+      ],
+      "id": "7ba4f5aa-4f6b-4e9e-8dd2-bc0c246a161a",
+      "name": "Update Incomplete Game State"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const gs = item.json.gameState;\n  return {\n    ...item.json,\n    finalGameState: {\n      game_id: gs.game_id,\n      username: gs.username,\n      difficulty: gs.difficulty,\n      outcome: \"incomplete\",\n      timestamp: Date.now(),\n      ongoing: false,\n      gameOver: true,\n      round: gs.round,\n      score: gs.score\n    }\n  }\n})"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        400
+      ],
+      "id": "a916f3fa-32bf-44ac-8ea4-fe193408aaf5",
+      "name": "Final Game State"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const row = item.json;\n  return {\n    json: {\n      output: `📊 User Stats\\n\n      Total Games: ${row.total_games}\\n\n      Best Score: ${row.best_score}\\n\n      Average Score: ${row.avg}\\n\n      Lifetime Wins: ${row.wins}\\n\n      Current Win Streak: ${row.streak}\\n\n      `\n    }\n  }\n})"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        -96
+      ],
+      "id": "f39e9df3-8236-45cc-9b15-94733b961928",
+      "name": "Respond to Stats"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "TXb4AUX4cT45uzqv",
+          "mode": "list",
+          "cachedResultName": "Sessions",
+          "cachedResultUrl": "/projects/5Vn1WTj9NnWOhCew/datatables/TXb4AUX4cT45uzqv"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "keyValue": "={{ $json.sessionId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "session_id": "={{ $json.sessionId }}",
+            "round": 0,
+            "pending_difficulty": "={{ $json.parsed.difficulty }}",
+            "ongoing": true,
+            "awaiting_username": true,
+            "game_id": "={{ $json.gameState.game_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "game_id",
+              "displayName": "game_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ongoing",
+              "displayName": "ongoing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "awaiting_username",
+              "displayName": "awaiting_username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "pending_difficulty",
+              "displayName": "pending_difficulty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "round",
+              "displayName": "round",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        -848
+      ],
+      "id": "74536bf4-a3ba-4fed-b259-fb3cabfe54cc",
+      "name": "Upsert Session"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f81553ff-725f-4192-9069-46aed03ffc21",
+              "leftValue": "={{ $json.updateLeaderboard.shouldUpdate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5664,
+        -80
+      ],
+      "id": "4e1dc69d-4fc1-4cc6-a745-93fb5ca4e3fe",
+      "name": "If Update Leaderboard"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        5744,
+        288
+      ],
+      "id": "8e7ab2e0-23c5-4a3a-aa7c-23ae2b8f3f6d",
+      "name": "Merge5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ef17bd80-797f-4ed3-9176-f9a953c5fea1",
+              "leftValue": "={{ $json.gameState.awaiting_username }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2496,
+        -768
+      ],
+      "id": "b43cd5db-8ee5-4b08-82ea-99f8506b40f6",
+      "name": "If Awaiting Username"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      output: `You can't input a command whilst a game is ongoing! Type \\`quit\\` to exit the current game or provide a word that starts with the last letter of the previous word.`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        96
+      ],
+      "id": "b9d3a742-388e-4622-9106-2f5fce54f89a",
+      "name": "Back to Game Response"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8b225fbc-5fd2-4f84-a36c-3f5f5ae01111",
+              "leftValue": "={{ $json.parsed.isCommand }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "062435bf-be7a-4458-83bb-1c48041c9765",
+              "leftValue": "={{ $json.gameState.ongoing }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "d96c33d2-a729-4d3c-ba0f-7c363c92a210",
+              "leftValue": "={{ $json.parsed.command }}",
+              "rightValue": "quit",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1472,
+        -112
+      ],
+      "id": "3b2c0131-b46c-4ef3-8f31-069fe27e9325",
+      "name": "If Command whilst not In-Game"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Normalise Chat Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise Chat Input": {
+      "main": [
+        [
+          {
+            "node": "Load Session State",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Command Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert Session",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If Awaiting Username",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Player Statistics",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Leaderboard",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Help",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Player Statistics": {
+      "main": [
+        [
+          {
+            "node": "Respond to Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Leaderboard": {
+      "main": [
+        [
+          {
+            "node": "Respond to Leaderboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Gemini Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capture Username": {
+      "main": [
+        [
+          {
+            "node": "Upsert Games",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Structure User Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "If Command whilst not In-Game",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hydrate": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structure User Prompt": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Session State": {
+      "main": [
+        [
+          {
+            "node": "Load Game State",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Hydrate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Games": {
+      "main": [
+        []
+      ]
+    },
+    "Load Game State": {
+      "main": [
+        [
+          {
+            "node": "Wrap GameState",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Scoring": {
+      "main": [
+        [
+          {
+            "node": "If Game Over",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wrap GameState": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Scoring",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Session": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse OpenAI Output": {
+      "main": [
+        []
+      ]
+    },
+    "Parse Gemini Output": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If Game Over": {
+      "main": [
+        [
+          {
+            "node": "Reset Game State",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update Final Game State",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Session",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update Game",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset Game State": {
+      "main": [
+        [
+          {
+            "node": "Load Player Statistics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update Final Session State",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load Highscores",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Game End Response": {
+      "main": [
+        []
+      ]
+    },
+    "Load Player Statistics": {
+      "main": [
+        [
+          {
+            "node": "Wrap Player Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare": {
+      "main": [
+        [
+          {
+            "node": "Upsert Player Stats",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Player Stats": {
+      "main": [
+        []
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Compare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Highscores": {
+      "main": [
+        [
+          {
+            "node": "Wrap Leaderboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge4": {
+      "main": [
+        [
+          {
+            "node": "Compare Highscores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare Highscores": {
+      "main": [
+        [
+          {
+            "node": "If Update Leaderboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wrap Leaderboard": {
+      "main": [
+        [
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wrap Player Stats": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Respond to Leaderboard": {
+      "main": [
+        []
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Reset Game State",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Final Game State",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Invalid Quit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Game State": {
+      "main": [
+        [
+          {
+            "node": "Update Incomplete Game State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Session": {
+      "main": [
+        []
+      ]
+    },
+    "If Update Leaderboard": {
+      "main": [
+        [
+          {
+            "node": "Update Leaderboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Incomplete Game State": {
+      "main": [
+        [
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge5": {
+      "main": [
+        [
+          {
+            "node": "Game End Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Awaiting Username": {
+      "main": [
+        [
+          {
+            "node": "Capture Username",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Structure User Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Back to Game Response": {
+      "main": [
+        []
+      ]
+    },
+    "If Command whilst not In-Game": {
+      "main": [
+        [
+          {
+            "node": "Back to Game Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "8cc6b3ab-7683-476b-b556-eded7747068f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "feca652570e9fae4ac6cf729643b60a6b608476649f77be542db09029e494d55"
+  },
+  "id": "F7sCTau0fTQQiTel",
+  "tags": []
+}
